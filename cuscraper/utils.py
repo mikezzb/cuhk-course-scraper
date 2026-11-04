@@ -1,10 +1,10 @@
 import os, sys
 
 def get_date_sort_key(s: str):
-        parts = s.split('/')
-        if len(parts) == 2:
-            return (int(parts[1]), int(parts[0]))
-        return 0
+    parts = s.split('/')
+    if len(parts) == 2:
+        return (int(parts[1]), int(parts[0]))
+    return (0, 0)
 
 def make_dirs(dirs):
     for dir in dirs:
