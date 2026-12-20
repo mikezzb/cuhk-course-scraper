@@ -23,6 +23,9 @@ MAX_AUTO_CAPTCHA_ATTEMPTS = 16
 
 # General
 FLUSH = '\x1b[1K\r'
+# Fields read from a course's separate "Course Outcome" page
+OUTCOME_FIELDS = ('outcome', 'syllabus', 'required_readings',
+                  'recommended_readings', 'assessments')
 
 
 class CourseScraper:
@@ -53,6 +56,9 @@ class CourseScraper:
             self.dir_prefix, resources_dirname)
         self.save_captchas = save_captchas
         self.auto_captcha_attempts = 0
+        # Return False for a course ID to skip its outcome page. The course is
+        # then saved without OUTCOME_FIELDS, so a caller can keep earlier values.
+        self.fetch_outcome = lambda course_id: True
         make_dirs([dirname, self.dir_prefix, self.course_dirname, self.derived_dirname,
                   self.stat_dir, self.resources_dirname, 'captchas', 'logs'])
         self.log_file = open(os.path.join('logs', f'parser-{now}.log'), 'w')
@@ -456,6 +462,10 @@ class CourseScraper:
                     terms[term_node.text] = course_sections
             if offered:
                 course_detail['terms'] = terms
+            if not self.fetch_outcome(course_id):
+                for key in OUTCOME_FIELDS:
+                    course_detail.pop(key, None)
+                return course_detail
             # Get course outcome for the course
             form = {
                 'btn_course_outcome': 'Course Outcome',
